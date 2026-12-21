@@ -141,8 +141,7 @@ function render() {
     `<button class="btn" data-go="next" ${S.final.sex && S.final.region ? "" : "disabled"}>제출하기</button>`);
   if (st === "end") return frame("참여해 주셔서 감사합니다", `<p class="big">모두 끝났어요. 정말 감사합니다.</p>
     <div class="box">답하신 내용은 번호(${esc(S.pid)})로만 저장되며, 이름이나 연락처와 연결되지 않아요.</div>
-    <div class="box"><b>사례(모바일 상품권)</b>를 받으시려면 아래 별도 양식에 휴대전화 번호를 적어 주세요. 이 번호는 연구 응답과 따로 보관되고, 상품권을 보낸 뒤 바로 지워요.</div>
-    ${C.rewardForm ? `<a class="btn linkbtn" href="${esc(C.rewardForm)}" target="_blank" rel="noopener">상품권 받을 번호 적기</a>` : `<p class="hint">(상품권 양식 주소는 연구자가 나중에 넣습니다)</p>`}`, "");
+    <p class="hint">이제 화면을 닫으셔도 돼요.</p>`, "");
 }
 
 function consent() {

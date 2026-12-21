@@ -3,8 +3,6 @@
 window.CONFIG = {
   // 구글 Apps Script 웹 앱 주소 (apps-script/README 참고). 비워 두면 응답을 보내지 않고 화면에만 남습니다.
   endpoint: "https://script.google.com/macros/s/AKfycbzfsUgt2j_tCW7pvqXSFP75dDnjhvdD98o4hOgiDx-dHrBg4S5MDCCIIoP5srV_4oToFQ/exec",
-  // 상품권 수령용 별도 양식 주소 (연구 응답과 분리). 비워 두면 안내 문구만 보입니다.
-  rewardForm: "",
   pick: 3,        // 앱마다 고를 상품 수 (서로 다른 상품)
   minutes: 40
 };
