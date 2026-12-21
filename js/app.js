@@ -85,8 +85,11 @@ function send(stage) {
 const yn = (id, v) => `<div class="yn">${["예", "아니요"].map(o => `<button class="opt" data-a="${id}" data-v="${o}" aria-pressed="${v === o}">${o}</button>`).join("")}</div>`;
 const one = (id, opts, v) => opts.map(o => `<button class="opt" data-a="${id}" data-v="${esc(o)}" aria-pressed="${v === o}">${esc(o)}</button>`).join("");
 const likert = (id, v, store) => `<div class="lk" role="group">${[1,2,3,4,5,6,7].map(n => `<button data-l="${id}" data-s="${store}" data-v="${n}" aria-pressed="${v === n}" aria-label="${n}점">${n}</button>`).join("")}</div><div class="lkl"><span>전혀 아니다</span><span>보통</span><span>매우 그렇다</span></div>`;
+function viewKey() { const st = step(); if (!st.startsWith("shop")) return st; const v = S.apps[appK()].view; return st + ":" + v.name + ":" + (v.id || ""); }
 function frame(top, body, foot, extra = "") {
+  const old = $("#body"), key = viewKey(), keep = frame.last === key && old ? old.scrollTop : 0; frame.last = key;
   $("#scr").innerHTML = `<div class="top">${top}</div>${extra}<div class="body" id="body">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ""}`;
+  if (keep) $("#body").scrollTop = keep;
 }
 const bar = (n, t) => `<div class="bar"><i style="width:${Math.round(n / t * 100)}%"></i></div>`;
 
@@ -110,14 +113,14 @@ function render() {
   }
   if (st === "assign") { frame("잠시만요", `<p class="big">답해 주셔서 감사합니다</p><p class="hint">쇼핑 화면을 준비하고 있어요.</p>`, ""); assign().then(() => { S.pos++; save(); render(); }); return; }
   if (st === "intro") return frame("이제 쇼핑을 해 볼게요", `<p class="big">세 가지 쇼핑 화면을 차례로 써 보시게 됩니다.</p>
-    <div class="box">화면마다 <b>나에게 맞는 케어푸드 일주일 치</b>를 <b>${won(C.budget)} 안에서</b> 장바구니에 담아 주세요.</div>
+    <div class="box">화면마다 <b>나에게 맞는 케어푸드 ${C.pick}개</b>를 골라 장바구니에 담아 주세요. 가격은 신경 쓰지 않으셔도 돼요.</div>
     <div class="box">다 담으면 짧은 질문에 답해 주세요.</div>
     <div class="box">화면 하나가 끝날 때마다 쉬어 가셔도 돼요. 실제 결제는 되지 않아요.</div>`, `<button class="btn" data-go="next">시작하기</button>`);
   if (st.startsWith("task")) {
     const k = +st.slice(4);
     return frame(`쇼핑 화면 ${k + 1} / 3`, `<p class="big">${k === 0 ? "첫" : k === 1 ? "두" : "세"} 번째 쇼핑몰이에요</p>
-      <div class="box">이 쇼핑몰에서 <b>나에게 맞는 케어푸드 일주일 치</b>를 <b>${won(C.budget)} 안에서</b> 장바구니에 담아 주세요.</div>
-      <div class="box">다 담았으면 위쪽의 <b>장바구니</b>를 눌러 <b>다 담았어요</b>를 눌러 주세요.</div>
+      <div class="box">이 쇼핑몰에서 <b>나에게 맞는 케어푸드 ${C.pick}개</b>를 골라 장바구니에 담아 주세요. 가격은 신경 쓰지 않으셔도 돼요.</div>
+      <div class="box">${C.pick}개를 다 골랐으면 위쪽의 <b>장바구니</b>를 눌러 <b>다 골랐어요</b>를 눌러 주세요.</div>
       <p class="hint">앞 화면과 상품이 다를 수 있어요. 새로 고른다고 생각해 주세요.</p>`, `<button class="btn" data-go="next">쇼핑 시작</button>`);
   }
   if (st.startsWith("shop")) return shop();
@@ -167,13 +170,13 @@ function shop() {
   if (!a.t0) { a.t0 = Date.now(); log("view", "home"); }
   const ci = cartInfo(a);
   const back = v.name !== "home" ? `<button class="back" data-sh="home" aria-label="뒤로">‹</button>` : "";
-  const top = `${back}<span>케어푸드몰</span><button class="cartbtn" data-sh="cart">장바구니 ${ci.n} · ${won(ci.t)}</button>`;
+  const top = `${back}<span>케어푸드몰</span><button class="cartbtn" data-sh="cart">장바구니 ${ci.n}/${C.pick}</button>`;
   let body = "";
   if (v.name === "detail") body = (a.cond === "base" ? detailBase : detailFit)(items.find(x => x.id === v.id), a);
   else if (v.name === "cart") body = cartView(a, items, ci);
   else body = a.cond === "base" ? homeBase(a, items) : homeFit(a, items);
-  frame(top, body, v.name === "cart" ? `<button class="btn" data-sh="finish" ${ci.n && ci.t <= C.budget ? "" : "disabled"}>다 담았어요</button>` : "",
-    `<div class="task">${won(C.budget)} 안에서 일주일 치 담기 · 화면 ${k + 1}/3</div>`);
+  frame(top, body, v.name === "cart" ? `<button class="btn" data-sh="finish" ${ci.n === C.pick ? "" : "disabled"}>다 골랐어요</button>` : "",
+    `<div class="task">케어푸드 ${C.pick}개 고르기 · <b>${ci.n}/${C.pick}개 담음</b> · 화면 ${k + 1}/3</div>`);
 }
 
 function homeBase(a, items) {
@@ -232,17 +235,17 @@ function detailFit(it, a) {
     ${addBtn(it, a)}`;
 }
 function addBtn(it, a) {
-  const q = a.cart[it.id] || 0;
-  return q ? `<div class="qty"><button data-sh="dec" data-id="${it.id}" aria-label="하나 빼기">−</button><span>장바구니에 ${q}개</span><button data-sh="inc" data-id="${it.id}" aria-label="하나 더 담기">+</button></div>`
-    : `<button class="btn" data-sh="inc" data-id="${it.id}">장바구니 담기</button>`;
+  if (a.cart[it.id]) return `<button class="btn ghost" data-sh="dec" data-id="${it.id}">✓ 담았어요 · 빼기</button>`;
+  if (cartInfo(a).n >= C.pick) return `<button class="btn" disabled>${C.pick}개를 다 골랐어요</button><p class="hint">바꾸려면 장바구니에서 하나를 빼 주세요.</p>`;
+  return `<button class="btn" data-sh="inc" data-id="${it.id}">장바구니 담기</button>`;
 }
 function cartView(a, items, ci) {
-  const rows = Object.entries(a.cart).map(([id, q]) => { const it = items.find(x => x.id === id);
-    return `<div class="crow"><span><b>${it.name}</b><span class="mut">${won(it.price)} × ${q}</span></span><div class="qty sm"><button data-sh="dec" data-id="${id}" aria-label="하나 빼기">−</button><span>${q}</span><button data-sh="inc" data-id="${id}" aria-label="하나 더">+</button></div></div>`; }).join("");
-  const over = ci.t > C.budget;
-  return `<p class="q">장바구니</p>${rows || `<p class="hint">아직 담은 상품이 없어요.</p>`}
-    <p class="sum">합계 <b>${won(ci.t)}</b> / ${won(C.budget)}</p>${over ? `<p class="warn">${won(ci.t - C.budget)} 넘었어요. 조금 빼 주세요.</p>` : ""}
-    <button class="more" data-sh="home">계속 고르기</button>`;
+  const rows = Object.keys(a.cart).map(id => { const it = items.find(x => x.id === id);
+    return `<div class="crow"><span><b>${it.name}</b><span class="mut">${won(it.price)}</span></span><button class="rm" data-sh="dec" data-id="${id}">빼기</button></div>`; }).join("");
+  const left = C.pick - ci.n;
+  return `<p class="q">장바구니 (${ci.n}/${C.pick})</p>${rows || `<p class="hint">아직 담은 상품이 없어요.</p>`}
+    ${left > 0 ? `<p class="warn">${left}개 더 골라 주세요.</p>` : `<p class="hint">${C.pick}개를 다 골랐어요. 아래 '다 골랐어요'를 눌러 주세요.</p>`}
+    ${left > 0 ? `<button class="more" data-sh="home">계속 고르기</button>` : ""}`;
 }
 
 // ---------- 입력 처리 ----------
@@ -272,8 +275,8 @@ $("#scr").addEventListener("click", e => {
     else if (d.sh === "cart") { a.view = { ...v, name: "cart" }; log("view", "cart"); }
     else if (d.sh === "more") { v.more = !v.more; log("tap", "more"); }
     else if (d.sh === "switch") { a.layout = a.layout === "A" ? "N" : "A"; a.switched++; a.view = { name: "home" }; log("tap", "switch:" + a.layout); }
-    else if (d.sh === "inc") { a.cart[d.id] = (a.cart[d.id] || 0) + 1; log("add", d.id); }
-    else if (d.sh === "dec") { a.cart[d.id]--; if (!a.cart[d.id]) delete a.cart[d.id]; log("remove", d.id); }
+    else if (d.sh === "inc") { if (!a.cart[d.id] && cartInfo(a).n < C.pick) { a.cart[d.id] = 1; log("add", d.id); } }
+    else if (d.sh === "dec") { delete a.cart[d.id]; log("remove", d.id); }
     else if (d.sh === "finish") { a.t1 = Date.now(); log("finish", ""); return next(); }
   }
   save(); render(); side();
