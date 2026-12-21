@@ -113,13 +113,13 @@ function render() {
   }
   if (st === "assign") { frame("잠시만요", `<p class="big">답해 주셔서 감사합니다</p><p class="hint">쇼핑 화면을 준비하고 있어요.</p>`, ""); assign().then(() => { S.pos++; save(); render(); }); return; }
   if (st === "intro") return frame("이제 쇼핑을 해 볼게요", `<p class="big">세 가지 쇼핑 화면을 차례로 써 보시게 됩니다.</p>
-    <div class="box">화면마다 <b>나에게 맞는 케어푸드 ${C.pick}개</b>를 골라 장바구니에 담아 주세요. 가격은 신경 쓰지 않으셔도 돼요.</div>
+    <div class="box">화면마다 <b>평소 장 보실 때처럼 가격도 생각하면서</b>, <b>나에게 맞는 식품 ${C.pick}개</b>를 골라 장바구니에 담아 주세요.</div>
     <div class="box">다 담으면 짧은 질문에 답해 주세요.</div>
     <div class="box">화면 하나가 끝날 때마다 쉬어 가셔도 돼요. 실제 결제는 되지 않아요.</div>`, `<button class="btn" data-go="next">시작하기</button>`);
   if (st.startsWith("task")) {
     const k = +st.slice(4);
     return frame(`쇼핑 화면 ${k + 1} / 3`, `<p class="big">${k === 0 ? "첫" : k === 1 ? "두" : "세"} 번째 쇼핑몰이에요</p>
-      <div class="box">이 쇼핑몰에서 <b>나에게 맞는 케어푸드 ${C.pick}개</b>를 골라 장바구니에 담아 주세요. 가격은 신경 쓰지 않으셔도 돼요.</div>
+      <div class="box">이 쇼핑몰에서 <b>평소 장 보실 때처럼 가격도 생각하면서</b>, <b>나에게 맞는 식품 ${C.pick}개</b>를 골라 장바구니에 담아 주세요.</div>
       <div class="box">${C.pick}개를 다 골랐으면 위쪽의 <b>장바구니</b>를 눌러 <b>다 골랐어요</b>를 눌러 주세요.</div>
       <p class="hint">앞 화면과 상품이 다를 수 있어요. 새로 고른다고 생각해 주세요.</p>`, `<button class="btn" data-go="next">쇼핑 시작</button>`);
   }
@@ -147,7 +147,7 @@ function render() {
 function consent() {
   const c = S.consent, all = c.a && c.b && c.c;
   frame("케어푸드 쇼핑 연구", `<p class="big">쇼핑 화면을 써 보고 의견을 알려 주세요</p>
-    <div class="box"><b class="h">무엇을 하나요?</b>쇼핑 화면 3개에서 케어푸드를 장바구니에 담고, 화면마다 짧은 질문에 답해요. 실제 결제는 되지 않아요.</div>
+    <div class="box"><b class="h">무엇을 하나요?</b>쇼핑 화면 3개에서 식품을 3개씩 골라 장바구니에 담고, 화면마다 짧은 질문에 답해요. 실제 결제는 되지 않아요.</div>
     <div class="box"><b class="h">얼마나 걸리나요?</b>약 ${C.minutes}분이에요. 중간에 쉬어도 돼요.</div>
     <div class="box"><b class="h">내 정보는요?</b>이름과 전화번호는 묻지 않아요. 답은 번호로만 저장되고 연구에만 쓰여요.</div>
     <div class="box"><b class="h">그만두고 싶으면요?</b>언제든 그만둘 수 있고, 아무런 불이익이 없어요.</div>
@@ -175,7 +175,7 @@ function shop() {
   else if (v.name === "cart") body = cartView(a, items, ci);
   else body = a.cond === "base" ? homeBase(a, items) : homeFit(a, items);
   frame(top, body, v.name === "cart" ? `<button class="btn" data-sh="finish" ${ci.n === C.pick ? "" : "disabled"}>다 골랐어요</button>` : "",
-    `<div class="task">케어푸드 ${C.pick}개 고르기 · <b>${ci.n}/${C.pick}개 담음</b> · 화면 ${k + 1}/3</div>`);
+    `<div class="task">식품 ${C.pick}개 고르기 · <b>${ci.n}/${C.pick}개 담음</b> · 화면 ${k + 1}/3</div>`);
 }
 
 function homeBase(a, items) {
@@ -212,7 +212,7 @@ function homeFit(a, items) {
     h += `<p class="q">건강 · 맛 · 한 끼 가격 비교</p>`;
     sorter = (x, y) => meal(x) - meal(y); mode = "가격";
   }
-  const match = items.filter(it => it.goal === key).sort(sorter), rest = items.filter(it => it.goal !== key).sort(sorter);
+  const match = items.filter(it => it.goal === key && it.fit !== "C").sort(sorter), rest = items.filter(it => !(it.goal === key && it.fit !== "C")).sort(sorter);
   h += `<p class="sec">${v.goal}에 맞는 상품</p><div class="list">${match.map(it => cardFit(it, mode)).join("")}</div>
     <p class="sec">다른 건강 목표 상품</p><div class="list">${rest.map(it => cardFit(it, mode)).join("")}</div>`;
   return h + switchLink();
