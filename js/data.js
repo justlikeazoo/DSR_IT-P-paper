@@ -5,7 +5,7 @@ window.CONFIG = {
   endpoint: "https://script.google.com/macros/s/AKfycbzfsUgt2j_tCW7pvqXSFP75dDnjhvdD98o4hOgiDx-dHrBg4S5MDCCIIoP5srV_4oToFQ/exec",
   // 상품권 수령용 별도 양식 주소 (연구 응답과 분리). 비워 두면 안내 문구만 보입니다.
   rewardForm: "",
-  budget: 50000,
+  pick: 3,        // 앱마다 고를 상품 수 (서로 다른 상품)
   minutes: 40
 };
 
@@ -118,7 +118,6 @@ window.FINAL = [
     ["dc1", "휴대폰으로 원하는 정보를 쉽게 찾을 수 있다."],
     ["dc2", "휴대폰 앱으로 물건을 사는 데 자신이 있다."],
     ["dc3", "새로운 앱도 금방 익힌다."],
-    ["dr1", "인터넷으로 물건을 살 때 개인정보가 새어 나갈까 걱정된다."],
     ["ta1", "새로운 기술은 내 생활을 편하게 해 준다."],
     ["ta2", "새로운 기술을 써 보는 것이 즐겁다."] ] }
 ];

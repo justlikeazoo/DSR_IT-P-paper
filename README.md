@@ -30,4 +30,4 @@
 시트에는 `responses`(참여자별 요약 한 줄, 앱 하나 끝날 때마다 한 줄 추가되므로 같은 pid의 `stage=final` 줄을 분석에 사용), `events`(화면 이동·누른 곳 원자료), `slots`(순서 배정 기록)가 생깁니다.
 
 ## responses 주요 열
-`pid, type(A/N), health/social/indep(기준 충족), score, order`, 앱별 `aK_cond, aK_set, aK_layout, aK_sec(과제 시간), aK_views, aK_taps, aK_switch, aK_items, aK_total, aK_fitshare(자기 유형에 맞는 상품 비율), aK_cart, aK_sat1~3, aK_mc(조작 점검), aK_at_*(속성 충족 8), aK_dq_1~3(의사결정의 질)`, 마무리 `dc1~3, dr1, ta1~2, sex, region, memo`
+`pid, type(A/N), health/social/indep(기준 충족), score, order`, 앱별 `aK_cond, aK_set, aK_layout, aK_sec(과제 시간), aK_views, aK_taps, aK_switch, aK_items, aK_total, aK_fitshare(자기 유형에 맞는 상품 비율), aK_cart, aK_sat1~3, aK_mc(조작 점검), aK_at_*(속성 충족 8), aK_dq_1~3(의사결정의 질)`, 마무리 `dc1~3, ta1~2, sex, region, memo`
