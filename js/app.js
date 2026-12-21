@@ -113,13 +113,13 @@ function render() {
   }
   if (st === "assign") { frame("잠시만요", `<p class="big">답해 주셔서 감사합니다</p><p class="hint">쇼핑 화면을 준비하고 있어요.</p>`, ""); assign().then(() => { S.pos++; save(); render(); }); return; }
   if (st === "intro") return frame("이제 쇼핑을 해 볼게요", `<p class="big">세 가지 쇼핑 화면을 차례로 써 보시게 됩니다.</p>
-    <div class="box">화면마다 <b>평소 장 보실 때처럼 가격도 생각하면서</b>, <b>나에게 맞는 식품 ${C.pick}개</b>를 골라 장바구니에 담아 주세요.</div>
+    <div class="box">화면마다 <b>평소 장 보실 때처럼</b> <b>나에게 맞는 식품 ${C.pick}개</b>를 골라 장바구니에 담아 주세요.</div>
     <div class="box">다 담으면 짧은 질문에 답해 주세요.</div>
     <div class="box">화면 하나가 끝날 때마다 쉬어 가셔도 돼요. 실제 결제는 되지 않아요.</div>`, `<button class="btn" data-go="next">시작하기</button>`);
   if (st.startsWith("task")) {
     const k = +st.slice(4);
     return frame(`쇼핑 화면 ${k + 1} / 3`, `<p class="big">${k === 0 ? "첫" : k === 1 ? "두" : "세"} 번째 쇼핑몰이에요</p>
-      <div class="box">이 쇼핑몰에서 <b>평소 장 보실 때처럼 가격도 생각하면서</b>, <b>나에게 맞는 식품 ${C.pick}개</b>를 골라 장바구니에 담아 주세요.</div>
+      <div class="box">이 쇼핑몰에서 <b>평소 장 보실 때처럼</b> <b>나에게 맞는 식품 ${C.pick}개</b>를 골라 장바구니에 담아 주세요.</div>
       <div class="box">${C.pick}개를 다 골랐으면 위쪽의 <b>장바구니</b>를 눌러 <b>다 골랐어요</b>를 눌러 주세요.</div>
       <p class="hint">앞 화면과 상품이 다를 수 있어요. 새로 고른다고 생각해 주세요.</p>`, `<button class="btn" data-go="next">쇼핑 시작</button>`);
   }
