@@ -212,7 +212,7 @@ function homeFit(a, items) {
     h += `<p class="q">건강 · 맛 · 한 끼 가격 비교</p>`;
     sorter = (x, y) => meal(x) - meal(y); mode = "가격";
   }
-  const match = items.filter(it => it.goal === key).sort(sorter), rest = items.filter(it => it.goal !== key).sort(sorter);
+  const match = items.filter(it => it.goal === key && it.fit !== "C").sort(sorter), rest = items.filter(it => !(it.goal === key && it.fit !== "C")).sort(sorter);
   h += `<p class="sec">${v.goal}에 맞는 상품</p><div class="list">${match.map(it => cardFit(it, mode)).join("")}</div>
     <p class="sec">다른 건강 목표 상품</p><div class="list">${rest.map(it => cardFit(it, mode)).join("")}</div>`;
   return h + switchLink();
