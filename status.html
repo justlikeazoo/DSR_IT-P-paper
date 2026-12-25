@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>진행 현황</title>
+<style>
+body{margin:0;background:#eef1f6;color:#17202e;font:17px/1.55 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #d6dce6;padding:10px 12px;text-align:end}th:first-child,td:first-child{text-align:start}
+</style>
+</head>
+<body>
+<main>
+<h1>진행 현황</h1>
+<p id="msg" role="status">불러오는 중이에요…</p>
+<table hidden id="t"><thead><tr><th>구분</th><th>완료</th><th>진행 중</th><th>목표</th></tr></thead><tbody></tbody></table>
+<p id="etc"></p>
+<p>인원수만 표시합니다. 1분마다 새로 고쳐집니다.</p>
+</main>
+<script src="js/data.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const draw = async () => {
+  try {
+    const j = await (await fetch(CONFIG.endpoint + "?action=status")).json();
+    if (!j.A) throw 0;
+    const rows = [["유형 1", j.A.done, j.A.active, j.target], ["유형 2", j.N.done, j.N.active, j.target], ["합계", j.A.done + j.N.done, j.A.active + j.N.active, j.target * 2]];
+    $("#t tbody").replaceChildren(...rows.map(r => { const tr = document.createElement("tr"); r.forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.append(td); }); return tr; }));
+    $("#t").hidden = false;
+    $("#etc").textContent = "초과 " + j.full + "명 · 제외 " + j.out + "명";
+    $("#msg").textContent = new Date().toLocaleTimeString("ko-KR") + " 기준";
+  } catch (e) { $("#msg").textContent = "현황을 불러오지 못했어요. 잠시 뒤 다시 시도합니다."; }
+};
+draw(); setInterval(draw, 60000);
+}
+</script>
+</body>
+</html>
