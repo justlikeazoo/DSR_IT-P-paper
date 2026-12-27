@@ -61,7 +61,7 @@ async function assign() {
   S.orderIdx = k;
   const other = r.type === "A" ? "N" : "A";
   S.apps = ORDERS[k].map((cond, pos) => ({ cond, set: pos + 1, layout: cond === "fit" ? r.type : cond === "mis" ? other : null,
-    t0: null, t1: null, cart: {}, ev: [], view: { name: "home" }, sv: {}, switched: 0 }));
+    t0: null, t1: null, cart: {}, ev: [], view: { name: "home" }, sv: {} }));
   return "ok";
 }
 
@@ -77,7 +77,7 @@ function summary() {
     for (const [id, q] of Object.entries(a.cart)) { const it = items.find(x => x.id === id); n += q; total += q * it.price;
       if ((S.type === "A" && it.fit.startsWith("A")) || (S.type === "N" && it.fit === "N")) fitN += q; }
     Object.assign(row, { [p + "cond"]: a.cond, [p + "set"]: a.set, [p + "layout"]: a.layout ?? "", [p + "sec"]: a.t1 ? Math.round((a.t1 - a.t0) / 1000) : "",
-      [p + "views"]: a.ev.filter(e => e[1] === "view").length, [p + "taps"]: a.ev.length, [p + "switch"]: a.switched,
+      [p + "views"]: a.ev.filter(e => e[1] === "view").length, [p + "taps"]: a.ev.length,
       [p + "items"]: n, [p + "total"]: total, [p + "fitshare"]: n ? +(fitN / n).toFixed(3) : "", [p + "cart"]: Object.entries(a.cart).map(([i, q]) => i + "x" + q).join(" ") });
     for (const [q, v] of Object.entries(a.sv)) row[p + q] = v;
   });
@@ -269,12 +269,12 @@ function detailBase(it, a) {
 function homeFit(a, items) {
   const v = a.view, L = a.layout;
   let h = `<p class="q">무엇을 위해 찾으세요?</p><div class="grid2">${GOALS.map(g => `<button class="goal" data-goal="${g}" aria-pressed="${v.goal === g}">${g}</button>`).join("")}</div>`;
-  if (!v.goal) return h + switchLink();
+  if (!v.goal) return h;
   const key = GOAL_KEY[v.goal];
   let sorter, mode;
   if (L === "A") {
     h += `<p class="q">어떻게 고를까요?</p>${REASONS.map(([id, t, d]) => `<button class="reason" data-reason="${id}" aria-pressed="${v.reason === id}"><b>${t}</b><span>${d}</span></button>`).join("")}`;
-    if (!v.reason) return h + switchLink();
+    if (!v.reason) return h;
     sorter = { "간편": (x, y) => x.cook - y.cook || y.tex - x.tex, "맛": (x, y) => y.taste - x.taste || y.flavors - x.flavors, "브랜드": (x, y) => y.years - x.years }[v.reason];
     mode = v.reason;
   } else {
@@ -284,9 +284,8 @@ function homeFit(a, items) {
   const match = items.filter(it => it.goal === key && it.fit !== "C").sort(sorter), rest = items.filter(it => !match.includes(it)).sort((x, y) => (x.fit === "C") - (y.fit === "C") || sorter(x, y)); // 케어푸드 먼저, 비교용은 뒤
   h += `<p class="sec">${v.goal}에 맞는 상품</p><div class="list">${match.map(it => cardFit(it, mode)).join("")}</div>
     <p class="sec">다른 건강 목표 상품</p><div class="list">${rest.map(it => cardFit(it, mode)).join("")}</div>`;
-  return h + switchLink();
+  return h;
 }
-const switchLink = () => `<button class="switch" data-sh="switch">다른 기준으로 보기</button>`;
 function cardFit(it, mode) {
   const tags = [tex(it), cert(it), it.cook ? `조리 ${it.cook}분` : "바로 먹기"].filter(Boolean);
   const extra = mode === "맛" ? `맛 평점 ${it.taste} · ${it.flavors}가지 맛` : mode === "브랜드" ? `${it.brand} (${it.years}년)` : mode === "가격" ? `맛 평점 ${it.taste} · ${it.nutr.split(" · ")[0]}` : `${it.nutr.split(" · ")[0]}`;
@@ -343,7 +342,6 @@ $("#scr").addEventListener("click", e => {
     else if (d.sh === "home") { a.view = { ...v, name: "home" }; log("view", "home"); }
     else if (d.sh === "cart") { a.view = { ...v, name: "cart" }; log("view", "cart"); }
     else if (d.sh === "more") { v.more = !v.more; log("tap", "more"); }
-    else if (d.sh === "switch") { a.layout = a.layout === "A" ? "N" : "A"; a.switched++; a.view = { name: "home" }; log("tap", "switch:" + a.layout); }
     else if (d.sh === "inc") { if (!a.cart[d.id] && cartInfo(a).n < C.pick) { a.cart[d.id] = 1; log("add", d.id); } }
     else if (d.sh === "dec") { delete a.cart[d.id]; log("remove", d.id); }
     else if (d.sh === "finish") { a.t1 = Date.now(); log("finish", ""); return next(); }

@@ -16,7 +16,7 @@
 - 비액티브 첫 화면: 건강 목표 → 건강·맛·한 끼 가격 비교
 - 맞춤·불일치 앱의 상품 상세: 식감·인증·원산지·영양이 먼저, 한 끼 가격 함께 (DP3, DP4)
 - 상품 상세의 정보는 세 앱이 같고, 보여 주는 순서와 강조만 다름
-- "다른 기준으로 보기"로 첫 화면 유형을 바꿀 수 있음 (DP5, 기록됨) -> 수정 예정(12/27 작성)
+- 첫 화면 유형을 바꾸는 "다른 기준으로 보기" 버튼은 없음. 누르면 맞춤 앱과 불일치 앱의 비교가 섞이기 때문 (12/27 뺌. 설계 원칙 DP5는 유지)
 - 상품 세트는 화면 순서(1·2·3번째)마다 다름. 세트마다 12개: 액티브 시니어가 좋아할 상품 4(A1 건강·편의 2, A2 맛·브랜드 2), 비액티브 시니어가 좋아할 상품 4(N), 비교용 일반 상품 4(C)
   * 상품 세트 = 한 쇼핑몰 진열대에 놓인 상품
 - 순서: 유형별로 6가지 순서 × 2명 (구글 시트가 덜 찬 순서를 골라 줌. 주소가 없으면 무작위)
@@ -38,5 +38,5 @@
 ## responses 주요 열
 - 참여자: `pid, type(A/N), health/social/indep(기준 충족), score, order, birth, sex`
 - 유형 9문항: `dq9, dq10, dq101, dq11, dq12, dq13, dq3, dq4, dq5`
-- 앱별: `aK_cond, aK_set, aK_layout, aK_sec(과제 시간), aK_views, aK_taps, aK_switch, aK_items, aK_total, aK_fitshare(자기 유형에 맞는 상품 비율), aK_cart, aK_sat1~3, aK_mc(조작 점검), aK_at_*(속성 충족 8), aK_dq_1~3(의사결정의 질)`
+- 앱별: `aK_cond, aK_set, aK_layout, aK_sec(과제 시간), aK_views, aK_taps, aK_items, aK_total, aK_fitshare(자기 유형에 맞는 상품 비율), aK_cart, aK_sat1~3, aK_mc(조작 점검), aK_at_*(속성 충족 8), aK_dq_1~3(의사결정의 질)`
 - 마무리: `dc1~3, ta1~2, region, memo`
