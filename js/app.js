@@ -2,12 +2,13 @@
 // 흐름: 성별·출생연도와 자격 확인 2 → 동의 → 유형 9 → 순서 배정 → (과제 안내 → 쇼핑 → 앱별 설문) × 3 → 마무리 설문 → 끝
 {
 const C = window.CONFIG, $ = s => document.querySelector(s);
-const TEST = /[?&]test=1/.test(location.search);
+const MISSING = [["문의 전화번호", C.contact], ["패널 ID 이름", C.panel.param], ["완료 주소", C.panel.done], ["초과 주소", C.panel.full], ["제외 주소", C.panel.out], ["저장 주소", C.endpoint]].filter(x => !x[1]).map(x => x[0]);
+// 채울 값이 남아 있는 동안에는 기본 주소도 테스트 화면으로 열림. 업체 링크처럼 뒤에 값이 붙은 주소는 "준비 중"으로 막음
+const TEST = /[?&]test=1/.test(location.search) || (MISSING.length > 0 && !location.search);
 const PILOT = !TEST && /[?&]pilot=1/.test(location.search);
 const MODE = TEST ? "test" : PILOT ? "pilot" : "main";          // test, pilot 자료는 시트의 다른 탭에 저장됨
 const PANEL = C.panel.param ? new URLSearchParams(location.search).get(C.panel.param) || "" : "";
 const KEY = "dsr_study2_v2_" + MODE;
-const MISSING = [["문의 전화번호", C.contact], ["패널 ID 이름", C.panel.param], ["완료 주소", C.panel.done], ["초과 주소", C.panel.full], ["제외 주소", C.panel.out], ["저장 주소", C.endpoint]].filter(x => !x[1]).map(x => x[0]);
 const won = n => n.toLocaleString("ko-KR") + "원";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ORDERS = [["base","fit","mis"],["base","mis","fit"],["fit","base","mis"],["fit","mis","base"],["mis","base","fit"],["mis","fit","base"]];
@@ -51,7 +52,7 @@ function score() {
 async function assign() {
   const r = score(); S.score = r; S.type = r.type;
   let k;
-  if (C.endpoint) {
+  if (C.endpoint && !noSave) {
     const j = await api({ action: "assign", type: r.type, pid: S.pid });
     if (j?.full) return "full";
     if (!Number.isInteger(j?.order)) return "error";
@@ -83,6 +84,7 @@ function summary() {
   for (const [q, v] of Object.entries(S.final)) if (!(q in row)) row[q] = v;
   return row;
 }
+let noSave = false;
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
 // 서버에 묻고 답을 확인함. 버전 2 서버의 답이 아니면 실패로 보고 세 번까지 다시 시도
 async function api(params, body) {
@@ -93,6 +95,7 @@ async function api(params, body) {
     try {
       const res = await fetch(url, { signal: stop.signal, ...(body && { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, mode: MODE }) }) });
       const j = await res.json();
+      if (TEST && !j.v) { noSave = true; return null; } // 시트 스크립트가 아직 예전 버전이면 테스트 화면은 저장 없이 진행
       if (j.v >= 2 && j.ok !== false && !j.error) return j;
     } catch (e) {} finally { clearTimeout(timer); }
   }
@@ -100,13 +103,13 @@ async function api(params, body) {
 }
 // 저장됐다는 답을 받아야 true
 async function send(stage) {
-  if (!C.endpoint) return TEST;
+  if (!C.endpoint || noSave) return TEST;
   const me = S, ok = !!await api(null, { stage, row: summary(), events: S.apps.map(a => a.ev) });
   if (ok && S === me && !S.sent.includes(stage)) { S.sent.push(stage); save(); side(); }
   return ok;
 }
 // 패널 ID는 응답과 따로, 참여 상태만 붙여 보냄
-const sendPanel = status => PANEL && C.endpoint ? api(null, { kind: "panel", panel: PANEL, status }) : null;
+const sendPanel = status => PANEL && C.endpoint && !noSave ? api(null, { kind: "panel", panel: PANEL, status }) : null;
 const backUrl = status => PANEL && C.panel[status] ? C.panel[status].replaceAll("{ID}", encodeURIComponent(PANEL)) : "";
 // 상태를 알린 뒤 조사 업체 페이지로 돌아감
 async function leave(status) {
@@ -360,7 +363,7 @@ function side() {
   if (!TEST) return;
   const r = S.type ? S.score : null;
   const rows = [["단계", step()], ["번호", S.pid], ["유형", r ? `${r.type === "A" ? "액티브" : "비액티브"} (건강 ${+r.h} · 사회 ${+r.s} · 자립 ${+r.i} = ${r.t}점)` : "-"],
-    ["순서", S.orderIdx === null ? "-" : ORDERS[S.orderIdx].map(c => COND_NAME[c]).join(" → ")], ["저장", C.endpoint ? (S.sent.join(", ") || "-") + " (test_ 탭)" : "주소 없음 (보내지 않음)"], ["본 실험 전에 채울 값", MISSING.join(", ") || "모두 채움"]];
+    ["순서", S.orderIdx === null ? "-" : ORDERS[S.orderIdx].map(c => COND_NAME[c]).join(" → ")], ["저장", noSave ? "저장 안 함 (구글 시트 스크립트가 예전 버전)" : C.endpoint ? (S.sent.join(", ") || "-") + " (test_ 탭)" : "주소 없음 (보내지 않음)"], ["본 실험 전에 채울 값", MISSING.join(", ") || "모두 채움"]];
   $("#side").innerHTML = `<h3>연구자 보기</h3><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join("")}</table>
     <button class="reset" id="reset">처음부터 다시</button> <button class="reset" id="skip">다음 단계로 건너뛰기</button>
     <details><summary>지금까지 모인 자료 (한 줄)</summary><pre>${esc(JSON.stringify(summary(), null, 1))}</pre></details>`;
@@ -381,8 +384,8 @@ async function boot() {
   if (S.panel !== PANEL || (TEST && (S.done || S.out))) S = fresh();
   if (C.endpoint && !S.done && !S.out) {
     const j = await api({ action: "enter", panel: PANEL });
-    if (!j) return note("연결이 안 됐어요", "인터넷 연결을 확인하고 다시 시도해 주세요.", `<button class="btn" data-go="reload">다시 시도하기</button>`);
-    if (j.status) return note("이미 참여해 주셨어요", "감사합니다. 한 분은 한 번만 참여할 수 있어요.", backBtn(j.status));
+    if (!j && !noSave) return note("연결이 안 됐어요", "인터넷 연결을 확인하고 다시 시도해 주세요.", `<button class="btn" data-go="reload">다시 시도하기</button>`);
+    if (j?.status) return note("이미 참여해 주셨어요", "감사합니다. 한 분은 한 번만 참여할 수 있어요.", backBtn(j.status));
   }
   if (S.done) return note("이미 참여해 주셨어요", "감사합니다. 한 분은 한 번만 참여할 수 있어요.", backBtn("done"));
   render(); side();

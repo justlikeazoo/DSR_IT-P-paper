@@ -5,7 +5,7 @@ window.CONFIG = {
   endpoint: "https://script.google.com/macros/s/AKfycbzfsUgt2j_tCW7pvqXSFP75dDnjhvdD98o4hOgiDx-dHrBg4S5MDCCIIoP5srV_4oToFQ/exec",
   pick: 3,        // 앱마다 고를 상품 수 (서로 다른 상품)
   minutes: 40,
-  // 본 실험 전에 채울 값. 하나라도 비어 있으면 본 실험 주소는 "준비 중"으로 막힙니다 (?test=1, ?pilot=1은 열림).
+  // 본 실험 전에 채울 값. 하나라도 비어 있으면 기본 주소는 테스트 화면으로 열리고, 업체 링크는 "준비 중"으로 막힙니다.
   contact: "",    // 동의설명자 전화번호 (IRB 3.7)
   panel: {
     param: "",    // 조사 업체가 링크에 붙이는 패널 ID 이름. 예: 링크가 ...?uid=123 이면 "uid"
