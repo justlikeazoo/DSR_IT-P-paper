@@ -230,7 +230,7 @@ const tex = it => it.tex ? `식감 ${it.tex}단계` : "일반 식감";
 const stars = it => `★ ${it.star} (리뷰 ${it.reviews.toLocaleString()})`;
 const cook = it => `${it.cook ? `조리 ${it.cook}분` : "바로 먹기"} · ${it.keep} 보관`;
 const tasteOf = it => `맛 평점 ${it.taste} · ${it.flavors}가지 맛`;
-const maker = it => `${it.brand} (${it.years}년)`;
+const maker = it => `${it.brand} (${it.years}년 된 회사)`;
 const cert = it => it.cert ? it.cert.split(" · ")[0] : "";
 function cartInfo(a) { const items = SETS[a.set]; let n = 0, t = 0; for (const [id, q] of Object.entries(a.cart)) { n += q; t += q * items.find(x => x.id === id).price; } return { n, t }; }
 
@@ -289,7 +289,7 @@ function homeFit(a, items) {
 }
 function cardFit(it, mode) {
   const tags = [tex(it), cert(it), it.cook ? `조리 ${it.cook}분` : "바로 먹기"].filter(Boolean);
-  const extra = mode === "맛" ? `맛 평점 ${it.taste} · ${it.flavors}가지 맛` : mode === "브랜드" ? `${it.brand} (${it.years}년)` : mode === "가격" ? `맛 평점 ${it.taste} · ${it.nutr.split(" · ")[0]}` : `${it.nutr.split(" · ")[0]}`;
+  const extra = mode === "맛" ? `맛 평점 ${it.taste} · ${it.flavors}가지 맛` : mode === "브랜드" ? maker(it) : mode === "가격" ? `맛 평점 ${it.taste} · ${it.nutr.split(" · ")[0]}` : `${it.nutr.split(" · ")[0]}`;
   const price = mode === "가격" ? `<span class="price">한 끼 ${won(meal(it))}</span>` : `<span class="mut">${won(it.price)} (${it.qty}개)</span>`;
   return `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img">${pic(it.id)}</span><span><b>${it.name}</b>${price}<span class="mut">${extra}</span><span class="tags">${tags.map(t => `<i>${t}</i>`).join("")}</span></span></button>`;
 }
