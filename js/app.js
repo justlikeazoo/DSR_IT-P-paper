@@ -254,12 +254,12 @@ function homeBase(a, items) {
     <div class="banner">오늘의 특가 최대 45% 할인</div>
     <div class="chips">${["전체", "죽·수프", "도시락", "음료", "간식"].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("")}</div>
     <p class="sort">인기순 ▾</p>
-    ${list.map(it => `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img"></span><span><b>${it.name}</b>
+    ${list.map(it => `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img">${pic(it.id)}</span><span><b>${it.name}</b>
       <span class="price">${it.disc ? `<em>${it.disc}%</em> ` : ""}${won(it.price)}</span><span class="mut">★ ${it.star} (${it.reviews.toLocaleString()})</span></span></button>`).join("") || `<p class="hint">찾는 상품이 없어요.</p>`}`;
 }
 function detailBase(it, a) {
   const open = a.view.more;
-  return `<div class="hero"></div><h2>${it.name}</h2>
+  return `<div class="hero">${pic(it.id)}</div><h2>${it.name}</h2>
     <p class="bigprice">${it.disc ? `<em>${it.disc}%</em> ` : ""}${won(it.price)}</p>
     <p>무료배송 · 오늘 출발</p><p>${stars(it)}</p>
     <button class="more" data-sh="more">상세 설명 ${open ? "접기 ▴" : "보기 ▾"}</button>
@@ -291,10 +291,10 @@ function cardFit(it, mode) {
   const tags = [tex(it), cert(it), it.cook ? `조리 ${it.cook}분` : "바로 먹기"].filter(Boolean);
   const extra = mode === "맛" ? `맛 평점 ${it.taste} · ${it.flavors}가지 맛` : mode === "브랜드" ? `${it.brand} (${it.years}년)` : mode === "가격" ? `맛 평점 ${it.taste} · ${it.nutr.split(" · ")[0]}` : `${it.nutr.split(" · ")[0]}`;
   const price = mode === "가격" ? `<span class="price">한 끼 ${won(meal(it))}</span>` : `<span class="mut">${won(it.price)} (${it.qty}개)</span>`;
-  return `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img"></span><span><b>${it.name}</b>${price}<span class="mut">${extra}</span><span class="tags">${tags.map(t => `<i>${t}</i>`).join("")}</span></span></button>`;
+  return `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img">${pic(it.id)}</span><span><b>${it.name}</b>${price}<span class="mut">${extra}</span><span class="tags">${tags.map(t => `<i>${t}</i>`).join("")}</span></span></button>`;
 }
 function detailFit(it, a) {
-  return `<div class="hero"></div><h2>${it.name}</h2>
+  return `<div class="hero">${pic(it.id)}</div><h2>${it.name}</h2>
     <div class="info strong"><p><b>씹기</b> ${tex(it)}</p><p><b>인증</b> ${it.cert || "없음"}</p><p><b>원산지</b> ${it.origin}</p><p><b>영양</b> ${it.nutr}</p></div>
     <p class="mealp">한 끼 ${won(meal(it))} <span class="mut">(${it.qty}개 ${it.disc ? `${it.disc}% 할인 ` : ""}${won(it.price)})</span></p>
     <p>${cook(it)}</p>
