@@ -121,11 +121,20 @@ function finish(status) { S = { ...fresh(), out: status }; save(); render(); sid
 const yn = (id, v) => `<div class="yn">${["예", "아니요"].map(o => `<button class="opt" data-a="${id}" data-v="${o}" aria-pressed="${v === o}">${o}</button>`).join("")}</div>`;
 const one = (id, opts, v) => opts.map(o => `<button class="opt" data-a="${id}" data-v="${esc(o)}" aria-pressed="${v === o}">${esc(o)}</button>`).join("");
 const likert = (id, v, store) => `<div class="lk" role="group">${[1,2,3,4,5,6,7].map(n => `<button data-l="${id}" data-s="${store}" data-v="${n}" aria-pressed="${v === n}" aria-label="${n}점">${n}</button>`).join("")}</div><div class="lkl"><span>전혀 아니다</span><span>보통</span><span>매우 그렇다</span></div>`;
-function viewKey() { const st = step(); if (!st.startsWith("shop")) return st; const v = S.apps[appK()].view; return st + ":" + v.name + ":" + (v.id || ""); }
+function viewKey() { const st = step(); if (!st.startsWith("shop")) return st; const v = S.apps[appK()].view; return st + ":" + v.name + ":" + (v.name === "detail" ? v.id : ""); }
 function frame(top, body, foot, extra = "") {
-  const old = $("#body"), key = viewKey(), keep = frame.last === key && old ? old.scrollTop : 0; frame.last = key;
+  const old = $("#body"), key = viewKey();
+  if (!key.startsWith("shop") || !frame.pos) frame.pos = {};
+  else if (old && frame.last) frame.pos[frame.last] = old.scrollTop; // 상품을 보고 돌아오면 목록이 보던 자리에서 이어짐
+  const keep = frame.last === key ? old ? old.scrollTop : 0 : key.endsWith(":home:") ? frame.pos[key] || 0 : 0; frame.last = key;
   $("#scr").innerHTML = `<div class="top">${top}</div>${extra}<div class="body" id="body">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ""}`;
   if (keep) $("#body").scrollTop = keep;
+}
+// 작은 화면에서 고른 뒤 상품(또는 다음 질문)이 아래로 가려지면 보이는 곳까지 내림. 맞춤·불일치 앱에 같은 규칙
+function showList() {
+  const b = $("#body"), t = b.querySelector(".sec") || b.querySelectorAll(".q")[1]; if (!t) return;
+  const top = t.getBoundingClientRect().top - b.getBoundingClientRect().top;
+  if (top > b.clientHeight - (t.className === "sec" ? 180 : 260)) b.scrollTo({ top: b.scrollTop + top - 8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 const bar = (n, t) => `<div class="bar"><i style="width:${Math.round(n / t * 100)}%"></i></div>`;
 
@@ -336,7 +345,7 @@ $("#scr").addEventListener("click", e => {
     else if (d.sh === "dec") { delete a.cart[d.id]; log("remove", d.id); }
     else if (d.sh === "finish") { a.t1 = Date.now(); log("finish", ""); return next(); }
   }
-  save(); render(); side();
+  save(); render(); side(); if (d.goal || d.reason) showList();
 });
 $("#scr").addEventListener("input", e => {
   const t = e.target;
