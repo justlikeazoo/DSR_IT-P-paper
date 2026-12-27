@@ -2,6 +2,7 @@
 
 - 참여자용 주소: https://justlikeazoo.github.io/DSR_IT-P-paper/ (`js/data.js`의 `CONFIG`에 문의 전화번호와 엠브레인 값을 채우기 전에는 테스트 화면으로 열림. 모두 채우면 본 실험 화면이 됨)
 - 연구자 테스트 주소: https://justlikeazoo.github.io/DSR_IT-P-paper/?test=1 (유형 판정, 배정 순서, 모인 자료가 보이고 단계를 건너뛸 수 있음. 구글 시트의 Apps Script를 새 버전으로 바꾸기 전에는 답이 저장되지 않음)
+- `?test=1`이 없는 주소에서는 연구자 칸이 보이지 않음. `js/data.js`의 빈 값을 다 채우기 전에는 이 주소도 시험용으로만 열리고, 모인 답은 본 실험 자료로 쓰지 않음
 - 공저자 점검용 주소: https://claude.ai/artifact/NwFg8mfGh2R8pDJUFty3dE (같은 앱. 답은 저장되지 않음)
 - 예비 실험 주소: https://justlikeazoo.github.io/DSR_IT-P-paper/?pilot=1 (Apps Script를 바꾼 뒤 사용)
 - 조사 업체용 진행 현황(인원수만): https://justlikeazoo.github.io/DSR_IT-P-paper/status.html

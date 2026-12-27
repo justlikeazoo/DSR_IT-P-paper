@@ -5,6 +5,7 @@ const C = window.CONFIG, $ = s => document.querySelector(s);
 const MISSING = [["문의 전화번호", C.contact], ["패널 ID 이름", C.panel.param], ["완료 주소", C.panel.done], ["초과 주소", C.panel.full], ["제외 주소", C.panel.out], ["저장 주소", C.endpoint]].filter(x => !x[1]).map(x => x[0]);
 // 채울 값이 남아 있는 동안에는 기본 주소도 테스트 화면으로 열림. 업체 링크처럼 뒤에 값이 붙은 주소는 "준비 중"으로 막음
 const TEST = /[?&]test=1/.test(location.search) || (MISSING.length > 0 && !location.search);
+const SIDE = /[?&]test=1/.test(location.search);                   // 연구자 칸은 ?test=1 주소에서만 보임
 const PILOT = !TEST && /[?&]pilot=1/.test(location.search);
 const MODE = TEST ? "test" : PILOT ? "pilot" : "main";          // test, pilot 자료는 시트의 다른 탭에 저장됨
 const PANEL = C.panel.param ? new URLSearchParams(location.search).get(C.panel.param) || "" : "";
@@ -358,7 +359,7 @@ $("#scr").addEventListener("change", e => { if (e.target.id === "region") { S.fi
 
 // ---------- 연구자 보기 (?test=1) ----------
 function side() {
-  if (!TEST) return;
+  if (!SIDE) return;
   const r = S.type ? S.score : null;
   const rows = [["단계", step()], ["번호", S.pid], ["유형", r ? `${r.type === "A" ? "액티브" : "비액티브"} (건강 ${+r.h} · 사회 ${+r.s} · 자립 ${+r.i} = ${r.t}점)` : "-"],
     ["순서", S.orderIdx === null ? "-" : ORDERS[S.orderIdx].map(c => COND_NAME[c]).join(" → ")], ["저장", noSave ? "저장 안 함 (구글 시트 스크립트가 예전 버전)" : C.endpoint ? (S.sent.join(", ") || "-") + " (test_ 탭)" : "주소 없음 (보내지 않음)"], ["본 실험 전에 채울 값", MISSING.join(", ") || "모두 채움"]];
@@ -372,7 +373,7 @@ function side() {
 // ---------- 시작 ----------
 const note = (big, hint, foot = "") => frame("케어푸드 쇼핑 연구", `<p class="big">${big}</p><p class="hint">${hint}</p>`, foot);
 async function boot() {
-  if (TEST) document.body.classList.add("test");
+  if (SIDE) document.body.classList.add("test");
   S = fresh();
   if (MODE === "main") {
     if (MISSING.length) return note("아직 준비 중이에요", "연구가 시작되면 다시 열려요.");
