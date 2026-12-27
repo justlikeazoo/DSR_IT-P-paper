@@ -225,10 +225,16 @@ function eligible(q) { const v = S.A[q.id]; return q.id === "sq2" ? +v <= 1963 :
 
 // ---------- 쇼핑 ----------
 const meal = it => Math.round(it.price / it.qty / 10) * 10;
-const tex = it => it.tex ? `식감 ${it.tex}단계` : "일반 식감";
+// 고령친화식품 1·2·3단계(치아·잇몸·혀로 섭취)를 쉬운 말로 풀어 씀. 0은 단계가 없는 일반 식품
+const CHEW = ["일반 식품과 같아요", "이로 쉽게 씹어요", "잇몸으로 으깰 수 있어요", "혀로 으깰 수 있어요"];
+const CHEW_TAG = ["일반 식감", "이로 쉽게 씹음", "잇몸으로 으깨짐", "혀로 으깨짐"];
+const drink = it => it.cat === "음료";
+const tex = it => drink(it) ? "씹지 않고 마셔요" : CHEW[it.tex];
 // 상품 상세의 정보는 세 앱이 모두 같고, 보여 주는 순서와 강조만 다름 (IRB 4.3)
-const stars = it => `★ ${it.star} (리뷰 ${it.reviews.toLocaleString()})`;
+const stars = it => `★ ${it.star} · 리뷰 ${it.reviews.toLocaleString()}개`;
 const cook = it => `${it.cook ? `조리 ${it.cook}분` : "바로 먹기"} · ${it.keep} 보관`;
+const listPrice = it => Math.round(it.price / (1 - it.disc / 100) / 100) * 100;
+const priceBase = it => it.disc ? `<s>${won(listPrice(it))}</s> <em>${it.disc}%</em> ${won(it.price)}` : won(it.price);
 const tasteOf = it => `맛 평점 ${it.taste} · ${it.flavors}가지 맛`;
 const maker = it => `${it.brand} (${it.years}년 된 회사)`;
 const cert = it => it.cert ? it.cert.split(" · ")[0] : "";
@@ -256,15 +262,16 @@ function homeBase(a, items) {
     <div class="chips">${["전체", "죽·수프", "도시락", "음료", "간식"].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("")}</div>
     <p class="sort">인기순 ▾</p>
     ${list.map(it => `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img">${pic(it.id)}</span><span><b>${it.name}</b>
-      <span class="price">${it.disc ? `<em>${it.disc}%</em> ` : ""}${won(it.price)}</span><span class="mut">★ ${it.star} (${it.reviews.toLocaleString()})</span></span></button>`).join("") || `<p class="hint">찾는 상품이 없어요.</p>`}`;
+      ${it.rank <= 5 ? `<span class="best">많이 산 상품 ${it.rank}위</span>` : ""}
+      <span class="price">${priceBase(it)}</span><span class="mut">${stars(it)}</span><span class="mut">무료배송 · 오늘 출발</span></span></button>`).join("") || `<p class="hint">찾는 상품이 없어요.</p>`}`;
 }
 function detailBase(it, a) {
   const open = a.view.more;
   return `<div class="hero">${pic(it.id)}</div><h2>${it.name}</h2>
-    <p class="bigprice">${it.disc ? `<em>${it.disc}%</em> ` : ""}${won(it.price)}</p>
-    <p>무료배송 · 오늘 출발</p><p>${stars(it)}</p>
+    <p class="bigprice">${priceBase(it)}</p>
+    <p>많이 산 상품 ${it.rank}위 · ${stars(it)}</p><p>무료배송 · 오늘 출발</p>
     <button class="more" data-sh="more">상세 설명 ${open ? "접기 ▴" : "보기 ▾"}</button>
-    ${open ? `<div class="info"><p><b>영양</b> ${it.nutr}</p><p><b>원산지</b> ${it.origin}</p><p><b>인증</b> ${it.cert || "없음"}</p><p><b>식감</b> ${tex(it)}</p><p><b>조리</b> ${cook(it)}</p><p><b>맛</b> ${tasteOf(it)}</p><p><b>한 끼 가격</b> ${won(meal(it))} (${it.qty}개)</p><p><b>만든 곳</b> ${maker(it)}</p></div>` : ""}
+    ${open ? `<div class="info"><p><b>영양</b> ${it.nutr}</p><p><b>원산지</b> ${it.origin}</p><p><b>인증</b> ${it.cert || "없음"}</p><p><b>씹기</b> ${tex(it)}</p><p><b>조리</b> ${cook(it)}</p><p><b>맛</b> ${tasteOf(it)}</p><p><b>한 끼 가격</b> ${won(meal(it))} (${it.qty}개)</p><p><b>만든 곳</b> ${maker(it)}</p></div>` : ""}
     ${addBtn(it, a)}`;
 }
 function homeFit(a, items) {
@@ -288,7 +295,7 @@ function homeFit(a, items) {
   return h;
 }
 function cardFit(it, mode) {
-  const tags = [tex(it), cert(it), it.cook ? `조리 ${it.cook}분` : "바로 먹기"].filter(Boolean);
+  const tags = [drink(it) ? "마시는 식품" : CHEW_TAG[it.tex], cert(it), it.cook ? `조리 ${it.cook}분` : "바로 먹기"].filter(Boolean);
   const extra = mode === "맛" ? `맛 평점 ${it.taste} · ${it.flavors}가지 맛` : mode === "브랜드" ? maker(it) : mode === "가격" ? `맛 평점 ${it.taste} · ${it.nutr.split(" · ")[0]}` : `${it.nutr.split(" · ")[0]}`;
   const price = mode === "가격" ? `<span class="price">한 끼 ${won(meal(it))}</span>` : `<span class="mut">${won(it.price)} (${it.qty}개)</span>`;
   return `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img">${pic(it.id)}</span><span><b>${it.name}</b>${price}<span class="mut">${extra}</span><span class="tags">${tags.map(t => `<i>${t}</i>`).join("")}</span></span></button>`;
@@ -296,11 +303,12 @@ function cardFit(it, mode) {
 function detailFit(it, a) {
   return `<div class="hero">${pic(it.id)}</div><h2>${it.name}</h2>
     <div class="info strong"><p><b>씹기</b> ${tex(it)}</p><p><b>인증</b> ${it.cert || "없음"}</p><p><b>원산지</b> ${it.origin}</p><p><b>영양</b> ${it.nutr}</p></div>
-    <p class="mealp">한 끼 ${won(meal(it))} <span class="mut">(${it.qty}개 ${it.disc ? `${it.disc}% 할인 ` : ""}${won(it.price)})</span></p>
+    <p class="mealp">한 끼 ${won(meal(it))} <span class="mut">(${it.qty}개 ${it.disc ? `${won(listPrice(it))}에서 ${it.disc}% 할인 ` : ""}${won(it.price)})</span></p>
     <p>${cook(it)}</p>
     <p>${tasteOf(it)}</p>
     <p class="mut">만든 곳: ${maker(it)}</p>
-    <p class="mut">${stars(it)} · 무료배송 · 오늘 출발</p>
+    <p class="mut">많이 산 상품 ${it.rank}위 · ${stars(it)}</p>
+    <p class="mut">무료배송 · 오늘 출발</p>
     ${addBtn(it, a)}`;
 }
 function addBtn(it, a) {
