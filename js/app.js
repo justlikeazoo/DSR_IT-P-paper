@@ -235,6 +235,10 @@ const stars = it => `★ ${it.star} · 리뷰 ${it.reviews.toLocaleString()}개`
 const cook = it => `${it.cook ? `조리 ${it.cook}분` : "바로 먹기"} · ${it.keep} 보관`;
 const listPrice = it => Math.round(it.price / (1 - it.disc / 100) / 100) * 100;
 const priceBase = it => it.disc ? `<s>${won(listPrice(it))}</s> <em>${it.disc}%</em> ${won(it.price)}` : won(it.price);
+// 기존 앱에서만 쓰는 쇼핑몰식 표시: 노란 별점과 리뷰 수, 배송 배지
+const starRow = it => `<span class="rate"><span class="stars" style="--p:${it.star / 5 * 100}%" aria-hidden="true">★★★★★</span><b>${it.star}</b><span class="rev">리뷰 <b>${it.reviews.toLocaleString()}</b>개</span></span>`;
+const TRUCK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M2 6h12v9H2zM15 9h4l3 3.5V15h-7z"/><circle cx="7" cy="17" r="2.3" fill="currentColor"/><circle cx="18" cy="17" r="2.3" fill="currentColor"/></svg>`;
+const shipRow = `<span class="ship"><i class="free">${TRUCK}무료배송</i><i class="today">오늘 출발</i></span>`;
 const tasteOf = it => `맛 평점 ${it.taste} · ${it.flavors}가지 맛`;
 const maker = it => `${it.brand} (${it.years}년 된 회사)`;
 const cert = it => it.cert ? it.cert.split(" · ")[0] : "";
@@ -261,15 +265,14 @@ function homeBase(a, items) {
     <div class="banner">오늘의 특가 최대 45% 할인</div>
     <div class="chips">${["전체", "죽·수프", "도시락", "음료", "간식"].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("")}</div>
     <p class="sort">인기순 ▾</p>
-    ${list.map(it => `<button class="card" data-sh="detail" data-id="${it.id}"><span class="img">${pic(it.id)}</span><span><b>${it.name}</b>
-      ${it.rank <= 5 ? `<span class="best">많이 산 상품 ${it.rank}위</span>` : ""}
-      <span class="price">${priceBase(it)}</span><span class="mut">${stars(it)}</span><span class="mut">무료배송 · 오늘 출발</span></span></button>`).join("") || `<p class="hint">찾는 상품이 없어요.</p>`}`;
+    ${list.map(it => `<button class="card mall" data-sh="detail" data-id="${it.id}"><span class="img">${pic(it.id)}${it.rank <= 5 ? `<span class="rank">${it.rank}위</span>` : ""}</span><span>${it.rank <= 5 ? `<span class="best">많이 산 상품</span>` : ""}<b class="nm">${it.name}</b>
+      ${starRow(it)}<span class="price">${priceBase(it)}</span>${shipRow}</span></button>`).join("") || `<p class="hint">찾는 상품이 없어요.</p>`}`;
 }
 function detailBase(it, a) {
   const open = a.view.more;
   return `<div class="hero">${pic(it.id)}</div><h2>${it.name}</h2>
     <p class="bigprice">${priceBase(it)}</p>
-    <p>많이 산 상품 ${it.rank}위 · ${stars(it)}</p><p>무료배송 · 오늘 출발</p>
+    <p><span class="best">많이 산 상품 ${it.rank}위</span></p><p>${starRow(it)}</p><p>${shipRow}</p>
     <button class="more" data-sh="more">상세 설명 ${open ? "접기 ▴" : "보기 ▾"}</button>
     ${open ? `<div class="info"><p><b>영양</b> ${it.nutr}</p><p><b>원산지</b> ${it.origin}</p><p><b>인증</b> ${it.cert || "없음"}</p><p><b>씹기</b> ${tex(it)}</p><p><b>조리</b> ${cook(it)}</p><p><b>맛</b> ${tasteOf(it)}</p><p><b>한 끼 가격</b> ${won(meal(it))} (${it.qty}개)</p><p><b>만든 곳</b> ${maker(it)}</p></div>` : ""}
     ${addBtn(it, a)}`;
